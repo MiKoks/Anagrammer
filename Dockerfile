@@ -1,6 +1,6 @@
 FROM php:8.2-fpm
 
-# System deps
+# system dependencies
 RUN apt-get update \
     && apt-get install -y git unzip curl libonig-dev \
     && rm -rf /var/lib/apt/lists/*
@@ -16,8 +16,11 @@ WORKDIR /var/www
 # Copy app
 COPY . /var/www
 
-# Install PHP deps
-RUN composer install --no-dev --optimize-autoloader
+# Create Laravel cache dirs and make writable BEFORE composer install scripts run
+RUN mkdir -p /var/www/storage \
+    /var/www/bootstrap/cache \
+ && chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache \
+ && chmod -R 775 /var/www/storage /var/www/bootstrap/cache
 
-# (Optional but nice)
-RUN php artisan config:clear || true
+# Install dependencies (will run package:discover)
+RUN composer install --no-dev --optimize-autoloader --no-interaction
