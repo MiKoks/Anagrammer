@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function ($middleware) {
     $middleware->api(append: [
+        \Illuminate\Http\Middleware\HandleCors::class,
         \App\Http\Middleware\SetLocaleFromHeader::class,
     ]);
     })
