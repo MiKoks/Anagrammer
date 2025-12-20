@@ -1,0 +1,50 @@
+version: "3.9"
+
+services:
+  app:
+    build: .
+    container_name: anagrammer_app
+    working_dir: /var/www
+    volumes:
+      - .:/var/www
+      - ./docker/php.ini:/usr/local/etc/php/conf.d/99-custom.ini
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    networks:
+      - anagrammer
+    command: php artisan serve --host=0.0.0.0 --port=8000
+
+  db:
+    image: mysql:8.0
+    container_name: anagrammer_db
+    environment:
+      MYSQL_DATABASE: anagrammer
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3308:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    networks:
+      - anagrammer
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: anagrammer_pma
+    environment:
+      PMA_HOST: db
+      PMA_USER: root
+      PMA_PASSWORD: root
+    ports:
+      - "8085:80"
+    depends_on:
+      - db
+    networks:
+      - anagrammer
+
+volumes:
+  dbdata:
+
+networks:
+  anagrammer:

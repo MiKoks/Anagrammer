@@ -1,0 +1,91 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Anagrammer API",
+        "description": "REST API for importing a wordbase and finding anagrams.",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/api/anagrams": {
+            "get": {
+                "summary": "Find anagrams for a word",
+                "operationId": "66d5c0e0838f24de5d65c18265a5d254",
+                "parameters": [
+                    {
+                        "name": "word",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 128
+                        }
+                    },
+                    {
+                        "name": "exclude",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": true
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Anagrams list",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "word": {
+                                            "type": "string"
+                                        },
+                                        "count": {
+                                            "type": "integer"
+                                        },
+                                        "anagrams": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/wordbase/import": {
+            "post": {
+                "summary": "Import wordbase into DB",
+                "operationId": "b49dfd5e5829a8cda867a20fe5ec549a",
+                "responses": {
+                    "200": {
+                        "description": "Import result",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "imported": {
+                                            "type": "integer"
+                                        },
+                                        "skipped": {
+                                            "type": "integer"
+                                        },
+                                        "duration_ms": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
