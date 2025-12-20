@@ -41,38 +41,26 @@ use OpenApi\Annotations as OA;
 
 class AnagramController extends Controller
 {
-    public function __construct(private AnagramFinder $finder) {}
+    public function __construct(
+        private \App\Contracts\WordFinder $finder,
+        private \App\Contracts\AnagramResponseFormatter $formatter,
+    ) {}
 
     public function __invoke(Request $request)
     {
-        if ($request->has('exclude')) {
-            $value = strtolower((string) $request->query('exclude'));
-
-            $exclude = match ($value) {
-                'true' => true,
-                'false' => false,
-                default => null,
-            };
-
-            $request->merge([
-                'exclude' => $exclude,
-            ]);
-        }
-
         $validated = $request->validate([
-            'word' => ['required', 'string', 'min:1', 'max:128'],
-            'exclude' => ['sometimes', 'boolean'],
+            'word' => ['required', 'string', 'max:128'],
+            'exclude' => ['sometimes', 'in:true,false,1,0'],
         ]);
 
-        $anagrams = $this->finder->find(
-            $validated['word'],
-            (bool) ($validated['exclude'] ?? true)
+        $word = $validated['word'];
+        $exclude = $request->boolean('exclude', true);
+
+        $anagrams = $this->finder->find($word, $exclude);
+
+        return response()->json(
+            $this->formatter->format($word, $anagrams)
         );
-
-        return response()->json([
-            'word' => $validated['word'],
-            'count' => count($anagrams),
-            'anagrams' => $anagrams,
-        ]);
     }
+
 }

@@ -3,8 +3,9 @@
 namespace App\Services;
 
 use App\Models\Word;
+use App\Contracts\WordFinder;
 
-class AnagramFinder
+class AnagramFinder implements WordFinder
 {
     public function __construct(
         private WordNormalizer $normalizer,

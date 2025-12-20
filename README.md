@@ -11,6 +11,25 @@ The backend is built with Laravel, uses MySQL for storage, and exposes a REST AP
 - PHPUnit (unit testing)
 - Swagger / OpenAPI (API documentation)
 
+## Architecture & Extensibility
+
+The backend is made around small, replaceable components:
+
+- WordFinder  
+  Encapsulates the word similarity algorithm (currently anagram-based).  
+  Can be replaced with another algorithm without changing controllers.
+
+- WordbaseSource and WordbaseParser
+  Define how the word list is loaded and parsed.  
+  The current implementation streams a remote wordbase over HTTP for performance,
+  but other sources can be added by binding different implementations.
+
+- AnagramResponseFormatter  
+  Controls the API response format independently of the finder logic.
+
+Bindings are configured in AppServiceProvider, allowing algorithms,
+parsers, and output formats to be swapped without touching application logic.
+
 ## Setup & Running
 
 If there is a need to change the wordbase then that can be done at .env where theres 'WORDBASE_URL' that can be changed.
